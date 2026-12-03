@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Scraper cache: downloaded pages and API responses are fetched again on demand
+data/raw/
+data/preview/
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/

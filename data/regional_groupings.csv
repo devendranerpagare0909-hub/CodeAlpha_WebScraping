@@ -1,0 +1,15 @@
+grouping,source_table,gdp_imf_usd_million,gdp_imf_year,gdp_worldbank_usd_million,gdp_worldbank_year,gdp_un_usd_million,gdp_un_year,source_url,retrieved_at
+World,country_table,128003776,2026,118350166,2025,111565144,2024,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+World,regional_table,128003776,2026,110983000,2024,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+Advanced Economies/High Income,regional_table,74234689,2026,71321000,2024,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+G7,regional_table,55470253,2026,,,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+Emerging Market and Developing Economies,regional_table,53769087,2026,,,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+Emerging and Developing Asia,regional_table,30209314,2026,22261000,2024,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+European Union,regional_table,22806152,2026,19497000,2024,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+Euro Area,regional_table,19256912,2026,16485000,2024,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+Other Advanced Economies,regional_table,11226953,2026,,,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+Latin America & Caribbean,regional_table,8225264,2026,7110000,2024,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+Emerging and Developing Europe,regional_table,7134720,2026,,,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+Middle East and Central Asia,regional_table,5685529,2026,,,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+ASEAN -5,regional_table,3795751,2026,,,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z
+Sub-Saharan Africa,regional_table,2514260,2026,1979000,2024,,,https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal),2026-12-03T17:13:03Z

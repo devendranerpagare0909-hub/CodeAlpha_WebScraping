@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GDP Atlas · Web scraping dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="#overview">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M3 20h18"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>GDP Atlas</strong>
+        <small>Web scraping · Task 1</small>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#overview" data-view="overview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="nav-long">Overview</span><span class="nav-short">Overview</span>
+      </a>
+      <a href="#countries" data-view="countries">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+        <span class="nav-long">Countries</span><span class="nav-short">Countries</span>
+      </a>
+      <a href="#compare" data-view="compare">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7M3 20h18"/></svg>
+        <span class="nav-long">Compare</span><span class="nav-short">Compare</span>
+      </a>
+      <a href="#quality" data-view="quality">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span class="nav-long">Data quality</span><span class="nav-short">Quality</span>
+      </a>
+      <a href="#run" data-view="run">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5-6-3.5z"/></svg>
+        <span class="nav-long">Run scraper</span><span class="nav-short">Run</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p class="muted">Source</p>
+      <a id="source-link" href="https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal)" target="_blank" rel="noopener">
+        Wikipedia · List of countries by GDP (nominal)
+      </a>
+      <p class="muted small">Data: IMF, World Bank, UN. Text on Wikipedia is CC BY-SA 4.0.</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="view-title">Overview</h1>
+        <p id="view-subtitle" class="muted"></p>
+      </div>
+      <div class="topbar-actions">
+        <span class="chip" id="chip-rows">Loading…</span>
+        <span class="chip" id="chip-retrieved"></span>
+        <button class="btn icon" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        </button>
+        <a class="btn primary" href="#run">Run scraper</a>
+      </div>
+    </header>
+
+    <!-- Overview -->
+    <section class="view" id="view-overview" hidden>
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="grid-2">
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>Largest economies</h2>
+              <p class="muted">Nominal GDP · click a bar to open the country</p>
+            </div>
+            <div class="seg" id="source-seg" role="group" aria-label="Data source">
+              <button type="button" data-source="imf" class="active">IMF</button>
+              <button type="button" data-source="worldbank">World Bank</button>
+              <button type="button" data-source="un">UN</button>
+            </div>
+          </header>
+          <div class="chart" id="chart-top"></div>
+        </article>
+
+        <article class="card card-fill">
+          <header class="card-head">
+            <div>
+              <h2>Share of world GDP</h2>
+              <p class="muted">Top five and everyone else · <span id="donut-source">IMF</span></p>
+            </div>
+          </header>
+          <div class="donut-wrap" id="chart-donut"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>GDP per capita vs population</h2>
+            <p class="muted">Log scales · bubble size = GDP · click a bubble for details</p>
+          </div>
+        </header>
+        <div class="chart" id="chart-scatter"></div>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Field coverage</h2>
+            <p class="muted">How many rows have a value for each field</p>
+          </div>
+        </header>
+        <div class="coverage" id="coverage"></div>
+      </article>
+    </section>
+
+    <!-- Countries -->
+    <section class="view" id="view-countries" hidden>
+      <article class="card">
+        <div class="toolbar">
+          <input id="search" class="input" type="search" placeholder="Search country or article…" autocomplete="off" aria-label="Search countries">
+          <select id="filter" class="input" aria-label="Filter rows">
+            <option value="all">All rows</option>
+            <option value="complete">All three GDP sources present</option>
+            <option value="no-imf">Missing IMF value</option>
+            <option value="no-population">Missing population</option>
+            <option value="no-hdi">Missing HDI</option>
+          </select>
+          <select id="rank-source" class="input" aria-label="Rank by">
+            <option value="imf">Rank by IMF</option>
+            <option value="worldbank">Rank by World Bank</option>
+            <option value="un">Rank by UN</option>
+          </select>
+          <span id="table-count" class="muted"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="countries-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="muted small table-note">GDP values in USD million. Click a column heading to sort, a row for details.</p>
+      </article>
+    </section>
+
+    <!-- Compare -->
+    <section class="view" id="view-compare" hidden>
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Compare countries</h2>
+            <p class="muted">Pick up to five</p>
+          </div>
+          <button class="btn ghost" type="button" id="compare-clear">Clear</button>
+        </header>
+        <div class="picker">
+          <input id="compare-input" class="input" type="search" placeholder="Add a country…" autocomplete="off" aria-label="Add a country to compare">
+          <div id="compare-suggest" class="suggest" hidden></div>
+        </div>
+        <div id="compare-chips" class="chips"></div>
+        <div class="chart" id="chart-compare"></div>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Indicators</h2>
+            <p class="muted">From the linked article's infobox unless stated</p>
+          </div>
+        </header>
+        <div class="table-wrap">
+          <table class="table" id="compare-table"></table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Data quality -->
+    <section class="view" id="view-quality" hidden>
+      <div class="grid-2">
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>Validation report</h2>
+              <p class="muted">Structure, ranges, ranks and internal consistency</p>
+            </div>
+            <button class="btn" type="button" id="run-validate">Run</button>
+          </header>
+          <div class="status-row">
+            <span class="pill" id="validate-status">Not run</span>
+            <span class="muted small" id="validate-time"></span>
+          </div>
+          <pre class="console" id="validate-log"></pre>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>Primary-source cross-check</h2>
+              <p class="muted">Scraped values against the IMF and World Bank APIs</p>
+            </div>
+            <button class="btn" type="button" id="run-crosscheck">Run</button>
+          </header>
+          <div class="status-row">
+            <span class="pill" id="crosscheck-status">Not run</span>
+            <span class="muted small" id="crosscheck-time"></span>
+          </div>
+          <pre class="console" id="crosscheck-log"></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- Run scraper -->
+    <section class="view" id="view-run" hidden>
+      <div class="grid-2">
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>Scrape the data</h2>
+              <p class="muted">Runs <code>scraper.py</code> and replaces the two CSV files in <code>data/</code></p>
+            </div>
+          </header>
+          <form id="scrape-form" class="form">
+            <label class="check">
+              <input type="checkbox" id="opt-details" checked>
+              <span>Follow links to country articles<small class="muted">221 extra requests, about 5 minutes at 1 request per second</small></span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="opt-refresh">
+              <span>Ignore cached pages<small class="muted">Download everything again</small></span>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Delay between requests (s)</span>
+                <input type="number" id="opt-delay" value="1" min="0.5" max="10" step="0.5">
+              </label>
+              <label class="field">
+                <span>Limit linked articles</span>
+                <input type="number" id="opt-max" min="0" max="221" placeholder="all">
+              </label>
+            </div>
+            <label class="field">
+              <span>User-Agent (optional)</span>
+              <input type="text" id="opt-ua" placeholder="ProjectName/1.0 (you@example.com)" maxlength="200">
+            </label>
+            <p class="note warn-note" id="preview-note" hidden>Test run: because it stops before every article has been read, the result goes to <code>data/preview/</code> and the dataset on the other pages stays as it is.</p>
+            <button class="btn primary" type="submit" id="start-scrape">Start scrape</button>
+          </form>
+          <p class="note">The scraper checks robots.txt, waits between requests and caches every page in <code>data/raw/</code>. A cached re-run takes about 40 seconds.</p>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <h2>Job output</h2>
+              <p class="muted" id="job-subtitle">No job running</p>
+            </div>
+            <span class="pill" id="job-status">Idle</span>
+          </header>
+          <div class="progress" aria-hidden="true"><div class="progress-bar" id="job-progress"></div></div>
+          <pre class="console tall" id="job-log"></pre>
+        </article>
+      </div>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Recent jobs</h2>
+            <p class="muted">Started from this dashboard</p>
+          </div>
+        </header>
+        <div id="job-history" class="history"></div>
+      </article>
+    </section>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Country details" hidden></aside>
+<div class="tooltip" id="tooltip" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
